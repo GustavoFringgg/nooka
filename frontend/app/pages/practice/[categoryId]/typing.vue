@@ -73,12 +73,7 @@ const focusLetter = (idx: number) => {
   nextTick(() => letterInputs.value[idx]?.focus())
 }
 
-const speak = (text: string) => {
-  if (typeof window === "undefined" || !window.speechSynthesis) return
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = "en-US"
-  speechSynthesis.speak(utterance)
-}
+const { speak } = useSpeak()
 
 const AUTO_ADVANCE_SECONDS = 3
 const autoAdvanceCountdown = ref(0)
@@ -211,7 +206,6 @@ const restartQuiz = async () => {
 onUnmounted(() => {
   clearAutoAdvance()
   clearRevealTimer()
-  if (typeof window !== "undefined" && window.speechSynthesis) speechSynthesis.cancel()
 })
 
 const letterBoxClasses = computed(() => {

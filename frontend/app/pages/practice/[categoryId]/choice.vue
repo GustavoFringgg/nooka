@@ -155,16 +155,7 @@ const handleKeydown = (e: KeyboardEvent) => {
 onMounted(() => window.addEventListener("keydown", handleKeydown))
 onUnmounted(() => window.removeEventListener("keydown", handleKeydown))
 
-const speak = (text: string) => {
-  if (typeof window === "undefined" || !window.speechSynthesis) return
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = "en-US"
-  speechSynthesis.speak(utterance)
-}
-
-onUnmounted(() => {
-  if (typeof window !== "undefined" && window.speechSynthesis) speechSynthesis.cancel()
-})
+const { speak } = useSpeak()
 
 const optionClasses = (option: QuizOption, index: number) => {
   if (!isAnswered.value) {
