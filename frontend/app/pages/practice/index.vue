@@ -31,12 +31,7 @@ const darken = (hex: string, amount = 0.25) => {
   return `rgb(${r}, ${g}, ${b})`
 }
 
-const speak = (text: string) => {
-  if (typeof window === "undefined" || !window.speechSynthesis) return
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = "en-US"
-  speechSynthesis.speak(utterance)
-}
+const { speak } = useSpeak()
 // ========== 書架/選書 ==========
 const selectedId = ref<number | null>(null)
 const selectedBook = computed(() => categories.value?.find((c) => c.id === selectedId.value) ?? null)
