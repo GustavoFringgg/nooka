@@ -84,7 +84,7 @@ public class AuthController : ControllerBase
             // 本機開發(http://localhost)用 Secure=false/Lax,正式環境前後端不同網域,跨站 cookie 必須是 Secure=true/SameSite=None 瀏覽器才會送
             Secure = !_env.IsDevelopment(),
             SameSite = _env.IsDevelopment() ? SameSiteMode.Lax : SameSiteMode.None,
-            Expires = DateTimeOffset.UtcNow.AddHours(7)
+            Expires = DateTimeOffset.UtcNow.AddDays(7)
         });
 
         return Ok();
@@ -131,7 +131,7 @@ public class AuthController : ControllerBase
         issuer: _configuration["Jwt:Issuer"],
         audience: _configuration["Jwt:Audience"],
         claims: claims,
-        expires: DateTime.UtcNow.AddHours(7),
+        expires: DateTime.UtcNow.AddDays(7),
         signingCredentials: credentials);
 
         return new JwtSecurityTokenHandler().WriteToken(token);
