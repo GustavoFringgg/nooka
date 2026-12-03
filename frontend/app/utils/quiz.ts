@@ -8,9 +8,22 @@ export function buildTypingQuestions(words: Word[], count?: number): TypingQuest
   return count ? shuffled.slice(0, count) : shuffled
 }
 
-export function buildQuizQuestions(words: Word[], direction: QuizDirection, count?: number): QuizQuestion[] {
-  const answerOption = (word: Word) => (direction === "enToCn" ? word.definitionCN : word.term)
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
 
+// 把例句裡的單字本身挖空成 ____,沒有例句或例句裡找不到這個字時,退回純粹的 "____"
+export function buildClozeSentence(word: Word): string {
+  const example = word.examples?.[0]
+  if (!example) return "____"
+
+  const pattern = new RegExp(`\\b${escapeRegExp(word.term)}\\b`, "i")
+  if (!pattern.test(example)) return example
+
+  return example.replace(pattern, "____")
+}
+
+export function buildQuizQuestions(words: Word[], direction: QuizDirection, count?: number): QuizQuestion[] {
   const questions = words.map((word) => {
     const filtered = words.filter((w) => w.id !== word.id)
     const shuffledFiltered = shuffle(filtered)
@@ -19,11 +32,9 @@ export function buildQuizQuestions(words: Word[], direction: QuizDirection, coun
     const combined = [word, ...distractors]
     const shuffledCombined = shuffle(combined)
 
-    const options: QuizOption[] = shuffledCombined.map((w) => {
-      const text = answerOption(w)
-      return { text, word: w }
-    })
-    const prompt = direction === "enToCn" ? word.term : word.definitionCN
+    // 兩個方向的選項現在都是英文單字本身:enToCn 考「看例句選單字」、cnToEn 考「看中文選單字」
+    const options: QuizOption[] = shuffledCombined.map((w) => ({ text: w.term, word: w }))
+    const prompt = direction === "enToCn" ? buildClozeSentence(word) : word.definitionCN
     return { word, prompt, options }
   })
 

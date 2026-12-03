@@ -202,7 +202,7 @@ const resolveLevel5 = (action: "graduate" | "restart") => {
             >
               <div class="font-display text-3xl text-paper-primary">{{ currentWord.definitionCN }}</div>
               <div class="text-sm text-paper-fg max-w-sm">{{ currentWord.definitionEN }}</div>
-              <div v-if="currentWord.examples?.length" class="text-xs text-paper-muted italic">"{{ currentWord.examples[0] }}"</div>
+              <div v-if="currentWord.examples?.length" class="text-xs text-paper-muted italic">"{{ buildClozeSentence(currentWord) }}"</div>
             </div>
           </div>
         </div>
