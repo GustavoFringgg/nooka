@@ -48,30 +48,31 @@ const highlightedIndex = ref(0)
 
 const showSparkBurst = ref(false)
 
-const AUTO_ADVANCE_SECONDS = 3
-const autoAdvanceCountdown = ref(0)
-let autoAdvanceTimer: ReturnType<typeof setInterval> | null = null
-
-const clearAutoAdvance = () => {
-  if (autoAdvanceTimer === null) return
-  clearInterval(autoAdvanceTimer)
-  autoAdvanceTimer = null
-  autoAdvanceCountdown.value = 0
-}
-
-const startAutoAdvance = () => {
-  clearAutoAdvance()
-  autoAdvanceCountdown.value = AUTO_ADVANCE_SECONDS
-  autoAdvanceTimer = setInterval(() => {
-    autoAdvanceCountdown.value--
-    if (autoAdvanceCountdown.value <= 0) {
-      clearAutoAdvance()
-      nextQuestion()
-    }
-  }, 1000)
-}
-
-onUnmounted(clearAutoAdvance)
+// 自動跳題倒數,先關閉改成手動點「下一題」,之後可能會加回來,先保留邏輯
+// const AUTO_ADVANCE_SECONDS = 8
+// const autoAdvanceCountdown = ref(0)
+// let autoAdvanceTimer: ReturnType<typeof setInterval> | null = null
+//
+// const clearAutoAdvance = () => {
+//   if (autoAdvanceTimer === null) return
+//   clearInterval(autoAdvanceTimer)
+//   autoAdvanceTimer = null
+//   autoAdvanceCountdown.value = 0
+// }
+//
+// const startAutoAdvance = () => {
+//   clearAutoAdvance()
+//   autoAdvanceCountdown.value = AUTO_ADVANCE_SECONDS
+//   autoAdvanceTimer = setInterval(() => {
+//     autoAdvanceCountdown.value--
+//     if (autoAdvanceCountdown.value <= 0) {
+//       clearAutoAdvance()
+//       nextQuestion()
+//     }
+//   }, 1000)
+// }
+//
+// onUnmounted(clearAutoAdvance)
 
 const lastAnswerLog = computed(() => answerLog.value[answerLog.value.length - 1] ?? null)
 const missed = computed(() => answerLog.value.filter((entry) => !entry.correct))
@@ -98,7 +99,7 @@ const selectOption = (option: QuizOption) => {
   if (correct) {
     score.value++
     showSparkBurst.value = true
-    startAutoAdvance()
+    // startAutoAdvance()
   }
   answerLog.value.push({ question: currentQuestion.value, picked: option, correct })
   if (!correct) isReviewOpen.value = true
@@ -168,6 +169,7 @@ const optionClasses = (option: QuizOption, index: number) => {
     return showSparkBurst.value ? `${base} overflow-visible` : base
   }
   if (option === selectedOption.value) return "border-rose-500/50 bg-rose-500/8"
+  if (lastAnswerLog.value?.correct) return "border-paper-fg/10 bg-paper-bg-alt"
   return "border-paper-fg/10 bg-paper-bg-alt opacity-40"
 }
 
@@ -199,7 +201,7 @@ const recordSm2Answers = async () => {
 }
 
 const nextQuestion = async () => {
-  clearAutoAdvance()
+  // clearAutoAdvance()
   isReviewOpen.value = false
   currentIndex.value++
   selectedOption.value = null
@@ -212,7 +214,7 @@ const nextQuestion = async () => {
   }
 }
 const restartQuiz = async () => {
-  clearAutoAdvance()
+  // clearAutoAdvance()
   if (isLoggedIn.value) await refreshWords()
   questions.value = buildQuizQuestions(words.value!, direction, questionCount)
   currentIndex.value = 0
@@ -247,72 +249,71 @@ const restartQuiz = async () => {
 
         <div
           :key="currentIndex"
-          class="rounded-3xl px-8 py-10 text-center mb-8 bg-paper-bg-alt border-2 border-paper-fg/25 shadow-[0_18px_40px_-20px_rgba(43,42,37,0.3)] animate-fade-rise"
+          class="rounded-3xl px-4 py-4 text-center mb-8 bg-paper-bg-alt border-2 border-paper-fg/25 shadow-[0_18px_40px_-20px_rgba(43,42,37,0.3)] animate-fade-rise"
         >
-          <div class="flex items-center justify-center gap-3">
-            <h1 class="font-display font-normal text-4xl sm:text-5xl leading-snug m-0 text-paper-fg">
-              {{ currentQuestion.prompt }}
-            </h1>
+          <h1
+            class="font-display font-normal leading-snug m-0 text-paper-fg"
+            :class="direction === 'enToCn' ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl'"
+          >
+            {{ currentQuestion.prompt }}
+          </h1>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+          <div v-for="(option, i) in currentQuestion.options" :key="option.word.id" class="relative">
             <button
-              v-if="direction === 'enToCn'"
-              type="button"
-              class="w-10 h-10 rounded-full flex items-center justify-center text-paper-muted cursor-pointer transition-colors duration-150 hover:bg-paper-fg/8 hover:text-paper-primary"
-              @click="speak(currentQuestion.word.term)"
+              class="relative rounded-2xl border px-5 py-5 pl-14 pr-14 text-left transition-all duration-200 w-full h-full"
+              :class="optionClasses(option, i)"
+              :disabled="isAnswered"
+              @click="selectOption(option)"
+              @mouseenter="highlightedIndex = i"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <span
+                class="absolute top-1/2 left-5 flex size-6 -translate-y-1/2 items-center justify-center rounded-full border text-[11px] font-medium transition-colors duration-200"
+                :class="letterClasses(option, i)"
+              >
+                <svg
+                  v-if="isAnswered && isCorrectOption(option)"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.25"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="size-3.5"
+                >
+                  <path d="M5 13l4 4L19 7" />
+                </svg>
+                <svg
+                  v-else-if="isAnswered && option === selectedOption"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.25"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="size-3.5"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+                <template v-else>{{ ["A", "B", "C", "D"][i] }}</template>
+              </span>
+              <SparkBurst v-if="showSparkBurst && isCorrectOption(option)" class="absolute top-1/2 left-5 -translate-y-1/2" />
+              <span class="block text-base leading-relaxed">{{ option.text }}</span>
+              <span v-if="isAnswered && lastAnswerLog?.correct" class="block text-xs text-paper-muted mt-1">{{ option.word.definitionCN }}</span>
+            </button>
+            <button
+              v-if="isAnswered && lastAnswerLog?.correct"
+              type="button"
+              class="absolute top-1/2 right-3 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-paper-muted cursor-pointer transition-colors duration-150 hover:bg-paper-fg/8 hover:text-paper-primary"
+              @click.stop="speak(option.word.term)"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M3 9v6h4l5 5V4L7 9H3z" />
                 <path d="M16.5 12c0-1.77-.77-3.29-2-4.24v8.48c1.23-.95 2-2.47 2-4.24z" opacity=".7" />
               </svg>
             </button>
           </div>
-          <p v-if="direction === 'enToCn' && currentQuestion.word.examples?.[0]" class="mt-7 text-sm text-paper-muted italic">
-            {{ currentQuestion.word.examples[0] }}
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-          <button
-            v-for="(option, i) in currentQuestion.options"
-            :key="option.word.id"
-            class="relative rounded-2xl border px-5 py-5 pl-14 text-left transition-all duration-200"
-            :class="optionClasses(option, i)"
-            :disabled="isAnswered"
-            @click="selectOption(option)"
-            @mouseenter="highlightedIndex = i"
-          >
-            <span
-              class="absolute top-1/2 left-5 flex size-6 -translate-y-1/2 items-center justify-center rounded-full border text-[11px] font-medium transition-colors duration-200"
-              :class="letterClasses(option, i)"
-            >
-              <svg
-                v-if="isAnswered && isCorrectOption(option)"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.25"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="size-3.5"
-              >
-                <path d="M5 13l4 4L19 7" />
-              </svg>
-              <svg
-                v-else-if="isAnswered && option === selectedOption"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.25"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="size-3.5"
-              >
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
-              <template v-else>{{ ["A", "B", "C", "D"][i] }}</template>
-            </span>
-            <SparkBurst v-if="showSparkBurst && isCorrectOption(option)" class="absolute top-1/2 left-5 -translate-y-1/2" />
-            <span class="block text-base leading-relaxed">{{ option.text }}</span>
-          </button>
         </div>
 
         <div v-if="isAnswered" class="flex items-center justify-center gap-6">
@@ -329,9 +330,9 @@ const restartQuiz = async () => {
             class="px-12 bg-paper-primary text-paper-bg hover:bg-paper-accent"
             @click="nextQuestion"
           >
-            <template v-if="lastAnswerLog?.correct" #trailing>
+            <!-- <template v-if="lastAnswerLog?.correct" #trailing>
               <span :key="autoAdvanceCountdown" class="countdown-badge">{{ autoAdvanceCountdown }}</span>
-            </template>
+            </template> -->
           </UButton>
         </div>
       </div>

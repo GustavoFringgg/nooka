@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { buildQuizQuestions, buildTypingQuestions } from "./quiz"
+import { buildQuizQuestions, buildTypingQuestions, buildClozeSentence } from "./quiz"
 import type { Word } from "~/types/practice"
 
 const words: Word[] = [
@@ -29,6 +29,32 @@ describe("buildQuizQuestions", () => {
   it("遵守 count 參數的限制", () => {
     const questions = buildQuizQuestions(words, "enToCn", 3)
     expect(questions).toHaveLength(3)
+  })
+
+  it("enToCn 的選項是單字本身(term),不是中文定義", () => {
+    const questions = buildQuizQuestions(words, "enToCn")
+    questions.forEach((q) => {
+      q.options.forEach((o) => {
+        expect(o.text).toBe(o.word.term)
+      })
+    })
+  })
+})
+
+describe("buildClozeSentence", () => {
+  it("把例句裡的單字本身挖空成 ____", () => {
+    const word: Word = { ...words[0]!, examples: ["I ate an apple today."] }
+    expect(buildClozeSentence(word)).toBe("I ate an ____ today.")
+  })
+
+  it("不分大小寫都能挖空", () => {
+    const word: Word = { ...words[0]!, examples: ["Apple is my favorite fruit."] }
+    expect(buildClozeSentence(word)).toBe("____ is my favorite fruit.")
+  })
+
+  it("沒有例句時退回純粹的 ____", () => {
+    const word: Word = { ...words[0]!, examples: [] }
+    expect(buildClozeSentence(word)).toBe("____")
   })
 })
 

@@ -105,7 +105,7 @@ const isChoiceModalOpen = ref(false)
 const direction = ref<QuizDirection>("enToCn")
 
 const directionOptions: { label: string; value: QuizDirection }[] = [
-  { label: "看英文 選中文答案", value: "enToCn" },
+  { label: "看例句 選英文答案", value: "enToCn" },
   { label: "看中文 選英文答案", value: "cnToEn" }
 ]
 
@@ -381,9 +381,7 @@ const goToFlashcard = () => {
             </div>
             <!-- <p v-if="selectedBook" class="mb-5 text-paper-muted text-[13.5px]">{{ selectedBook.count }} 個單字</p> -->
             <!-- TODO: 之後改用api  words.value.length 來補資料 -->
-            <div
-              class="styled-scrollbar grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1.5 content-start"
-            >
+            <div class="styled-scrollbar grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1 min-h-0 overflow-y-auto overflow-x-hidden pr-1.5 content-start">
               <div v-for="w in words" :key="w.id" class="py-1.5 px-1 border-b border-paper-fg/12 box-border">
                 <div class="flex items-baseline justify-between gap-2">
                   <span class="font-display text-[14px] text-paper-fg">{{ w.term }}</span>
@@ -442,7 +440,7 @@ const goToFlashcard = () => {
               <div
                 class="flex w-[74px] h-14 items-center justify-center rounded-[10px] border-[1.5px] border-paper-primary bg-white font-display text-[15px] text-paper-fg"
               >
-                {{ direction === "enToCn" ? "word" : "中文" }}
+                {{ direction === "enToCn" ? "___" : "中文" }}
               </div>
             </div>
             <div class="text-paper-accent text-xl preview-arrow">→</div>
@@ -474,6 +472,22 @@ const goToFlashcard = () => {
           <div class="flex justify-between text-[#9c9384] text-xs mt-1">
             <span>{{ minCount }}</span>
             <span>{{ maxCount }}</span>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button
+              type="button"
+              class="flex-1 rounded-lg border border-paper-fg/15 py-1.5 text-xs text-paper-fg cursor-pointer transition-colors hover:bg-paper-fg/5"
+              @click="questionCount = minCount"
+            >
+              最小
+            </button>
+            <button
+              type="button"
+              class="flex-1 rounded-lg border border-paper-fg/15 py-1.5 text-xs text-paper-fg cursor-pointer transition-colors hover:bg-paper-fg/5"
+              @click="questionCount = maxCount"
+            >
+              最大
+            </button>
           </div>
         </div>
       </template>
