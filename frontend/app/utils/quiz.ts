@@ -17,7 +17,8 @@ export function buildClozeSentence(word: Word): string {
   const example = word.examples?.[0]
   if (!example) return "____"
 
-  const pattern = new RegExp(`\\b${escapeRegExp(word.term)}\\b`, "i")
+  // 只匹配字根,右邊界放寬成 \w*,連 recruiting/recruited 這類變化型也一起挖空
+  const pattern = new RegExp(`\\b${escapeRegExp(word.term)}\\w*`, "i")
   if (!pattern.test(example)) return example
 
   return example.replace(pattern, "____")
