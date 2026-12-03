@@ -52,6 +52,11 @@ describe("buildClozeSentence", () => {
     expect(buildClozeSentence(word)).toBe("____ is my favorite fruit.")
   })
 
+  it("單字的變化型(例如 recruiting)也會整個一起挖空", () => {
+    const word: Word = { ...words[0]!, term: "recruit", examples: ["The HR department is currently recruiting experienced engineers."] }
+    expect(buildClozeSentence(word)).toBe("The HR department is currently ____ experienced engineers.")
+  })
+
   it("沒有例句時退回純粹的 ____", () => {
     const word: Word = { ...words[0]!, examples: [] }
     expect(buildClozeSentence(word)).toBe("____")
