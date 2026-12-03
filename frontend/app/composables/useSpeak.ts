@@ -1,5 +1,13 @@
 // 不同瀏覽器/作業系統預設挑的語音品質差異很大(例如 macOS 預設語音容易偏沙啞)
-// 所以不依賴各平台的系統預設語音,改成自己從可用語音清單裡挑一個品質穩定的
+// 所以不依賴各平台的系統預設語音,改成依優先順序找各平台已知品質較好的語音
+const PREFERRED_VOICE_NAMES = [
+  "Google US English", // 桌面版 Chrome 最佳
+  "Microsoft Aria Online", // Windows Edge 自然語音
+  "Microsoft Jenny Online", // Windows Edge 自然語音
+  "Samantha", // iOS / macOS 預設高品質女聲
+  "Microsoft Zira" // Windows 傳統女聲(至少統一為女聲)
+]
+
 let preferredVoice: SpeechSynthesisVoice | null = null
 let voicesResolved = false
 
@@ -7,7 +15,16 @@ const resolvePreferredVoice = () => {
   if (typeof window === "undefined" || !window.speechSynthesis) return
   const voices = speechSynthesis.getVoices()
   if (!voices.length) return
-  preferredVoice = voices.find((v) => v.name === "Google US English") ?? voices.find((v) => v.lang === "en-US") ?? null
+
+  for (const name of PREFERRED_VOICE_NAMES) {
+    const match = voices.find((v) => v.name === name)
+    if (match) {
+      preferredVoice = match
+      voicesResolved = true
+      return
+    }
+  }
+  preferredVoice = voices.find((v) => v.lang === "en-US") ?? null
   voicesResolved = true
 }
 
