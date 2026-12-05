@@ -442,9 +442,8 @@ const restartQuiz = async () => {
               </div>
               <span class="text-xs text-paper-muted shrink-0">{{ card.word.partOfSpeech }}</span>
             </div>
-            <p class="text-[15px] mb-1 text-paper-fg">{{ card.word.definitionCN }}</p>
-            <p class="text-[13px] text-paper-muted mb-2">{{ card.word.definitionEN }}</p>
-            <ul v-if="card.word.examples?.length" class="m-0 pl-[18px] text-xs text-paper-muted leading-relaxed space-y-0.5">
+            <p class="text-[15px] mb-2 text-paper-fg">{{ card.word.definitionCN }}</p>
+            <ul v-if="card.word.examples?.length" class="m-0 pl-0 list-decimal list-inside text-[15px] text-paper-muted leading-relaxed space-y-2">
               <li v-for="(example, i) in card.word.examples" :key="i">{{ example }}</li>
             </ul>
           </div>
