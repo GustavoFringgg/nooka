@@ -65,6 +65,22 @@ const isLastCard = computed(() => currentIndex.value === sessionWords.value.leng
 
 const { speak } = useSpeak()
 
+// 例句不挖空,把單字(含 recruiting/recruited 這類變化型)切出來標紅
+const exampleParts = computed(() => {
+  const word = currentWord.value
+  const example = word?.examples?.[0]
+  if (!word || !example) return []
+  const escaped = word.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  const match = new RegExp(`\\b${escaped}\\w*`, "i").exec(example)
+  if (!match) return [{ text: example, highlight: false }]
+  const end = match.index + match[0].length
+  return [
+    { text: example.slice(0, match.index), highlight: false },
+    { text: match[0], highlight: true },
+    { text: example.slice(end), highlight: false }
+  ]
+})
+
 // ========== 翻牌動畫(沿用 cardTest.vue 的 GSAP 手法) ==========
 const cardRef = ref<HTMLElement | null>(null)
 const isFlipped = ref(false)
@@ -212,12 +228,17 @@ const resolveLevel5 = (action: "graduate" | "restart") => {
             </div>
 
             <div
-              class="rounded-3xl bg-paper-primary/10 flex flex-col items-center justify-center gap-3 px-8 text-center"
+              class="rounded-3xl bg-paper-primary/10 flex flex-col items-center justify-center gap-3 px-3 text-center"
               style="position: absolute; inset: 0; backface-visibility: hidden; transform: rotateY(180deg)"
             >
               <div class="font-display text-3xl text-paper-primary">{{ currentWord.definitionCN }}</div>
               <div class="text-sm text-paper-fg max-w-sm">{{ currentWord.definitionEN }}</div>
-              <div v-if="currentWord.examples?.length" class="text-xs text-paper-muted italic">"{{ buildClozeSentence(currentWord) }}"</div>
+              <div v-if="currentWord.examples?.length" class="text-base text-paper-fg italic leading-relaxed">
+                "<template v-for="(part, i) in exampleParts" :key="i"
+                  ><span v-if="part.highlight" class="text-red-600 font-semibold not-italic">{{ part.text }}</span
+                  ><template v-else>{{ part.text }}</template></template
+                >"
+              </div>
             </div>
           </div>
         </div>
