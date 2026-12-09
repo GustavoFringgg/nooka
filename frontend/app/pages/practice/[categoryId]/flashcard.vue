@@ -63,6 +63,8 @@ const goNext = () => {
 
 const isLastCard = computed(() => currentIndex.value === sessionWords.value.length - 1)
 
+const { speak } = useSpeak()
+
 // ========== 翻牌動畫(沿用 cardTest.vue 的 GSAP 手法) ==========
 const cardRef = ref<HTMLElement | null>(null)
 const isFlipped = ref(false)
@@ -181,7 +183,20 @@ const resolveLevel5 = (action: "graduate" | "restart") => {
               class="rounded-3xl bg-paper-bg-alt border-2 border-paper-fg/25 shadow-[0_18px_40px_-20px_rgba(43,42,37,0.3)] flex flex-col items-center justify-center gap-2 px-8 text-center"
               style="position: absolute; inset: 0; backface-visibility: hidden"
             >
-              <div class="font-display text-5xl text-paper-fg">{{ currentWord.term }}</div>
+              <div class="flex items-center gap-2">
+                <div class="font-display text-5xl text-paper-fg">{{ currentWord.term }}</div>
+                <button
+                  type="button"
+                  class="w-10 h-10 rounded-full flex items-center justify-center text-paper-muted cursor-pointer transition-colors duration-150 hover:bg-paper-fg/8 hover:text-paper-primary"
+                  aria-label="發音"
+                  @click.stop="speak(currentWord.term)"
+                >
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 9v6h4l5 5V4L7 9H3z" />
+                    <path d="M16.5 12c0-1.77-.77-3.29-2-4.24v8.48c1.23-.95 2-2.47 2-4.24z" opacity=".7" />
+                  </svg>
+                </button>
+              </div>
               <div class="text-paper-muted text-sm" style="font-family: ui-monospace, &quot;SF Mono&quot;, monospace">
                 /{{ currentWord.ipa ?? "" }}/
               </div>
@@ -208,30 +223,27 @@ const resolveLevel5 = (action: "graduate" | "restart") => {
         </div>
 
         <div v-if="mode === 'new'" class="grid grid-cols-3 gap-3">
-          <FillButton
-            fill="var(--color-paper-fg)"
-            text-color="var(--color-paper-bg)"
-            class="rounded-2xl border-1.5 border-paper-fg/20 text-paper-fg h-18 flex flex-col items-center justify-center gap-1.5 text-[13.5px]"
+          <button
+            type="button"
+            class="rounded-2xl border-2 border-paper-fg text-paper-fg h-18 flex flex-col items-center justify-center gap-1.5 text-[13.5px] cursor-pointer transition-all duration-150 hover:bg-paper-fg/10 hover:ring-4 hover:ring-paper-fg/15 active:scale-95 active:bg-paper-fg/20"
             @click="markInitial('unknown')"
           >
             不認識
-          </FillButton>
-          <FillButton
-            fill="var(--color-paper-primary)"
-            text-color="var(--color-paper-bg)"
-            class="rounded-2xl border-1.5 border-paper-primary/50 text-paper-primary h-18 flex flex-col items-center justify-center gap-1.5 text-[13.5px]"
+          </button>
+          <button
+            type="button"
+            class="rounded-2xl border-2 border-paper-primary text-paper-primary h-18 flex flex-col items-center justify-center gap-1.5 text-[13.5px] cursor-pointer transition-all duration-150 hover:bg-paper-primary/10 hover:ring-4 hover:ring-paper-primary/15 active:scale-95 active:bg-paper-primary/20"
             @click="markInitial('familiar')"
           >
             認識但不熟
-          </FillButton>
-          <FillButton
-            fill="var(--color-paper-accent)"
-            text-color="var(--color-paper-bg)"
-            class="rounded-2xl bg-paper-primary text-paper-bg h-18 flex flex-col items-center justify-center gap-1.5 text-[13.5px]"
+          </button>
+          <button
+            type="button"
+            class="rounded-2xl border-2 border-paper-accent text-paper-accent h-18 flex flex-col items-center justify-center gap-1.5 text-[13.5px] cursor-pointer transition-all duration-150 hover:bg-paper-accent/10 hover:ring-4 hover:ring-paper-accent/15 active:scale-95 active:bg-paper-accent/20"
             @click="markInitial('mastered')"
           >
             非常熟悉
-          </FillButton>
+          </button>
         </div>
 
         <div v-else-if="mode === 'browse'" class="grid grid-cols-2 gap-3">
