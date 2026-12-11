@@ -12,14 +12,14 @@ const words: Word[] = [
 
 describe("buildQuizQuestions", () => {
   it("每一題的選項數量都是 4 個", () => {
-    const questions = buildQuizQuestions(words, "enToCn")
+    const questions = buildQuizQuestions(words, "sentenceToEn")
     questions.forEach((q) => {
       expect(q.options).toHaveLength(4)
     })
   })
 
   it("正確答案一定存在於選項裡", () => {
-    const questions = buildQuizQuestions(words, "enToCn")
+    const questions = buildQuizQuestions(words, "sentenceToEn")
     questions.forEach((q) => {
       const ids = q.options.map((o) => o.word.id)
       expect(ids).toContain(q.word.id)
@@ -27,15 +27,25 @@ describe("buildQuizQuestions", () => {
   })
 
   it("遵守 count 參數的限制", () => {
-    const questions = buildQuizQuestions(words, "enToCn", 3)
+    const questions = buildQuizQuestions(words, "sentenceToEn", 3)
     expect(questions).toHaveLength(3)
   })
 
-  it("enToCn 的選項是單字本身(term),不是中文定義", () => {
-    const questions = buildQuizQuestions(words, "enToCn")
+  it("sentenceToEn 的選項是單字本身(term),不是中文定義", () => {
+    const questions = buildQuizQuestions(words, "sentenceToEn")
     questions.forEach((q) => {
       q.options.forEach((o) => {
         expect(o.text).toBe(o.word.term)
+      })
+    })
+  })
+
+  it("enToCn 題目是英文單字,選項是中文定義", () => {
+    const questions = buildQuizQuestions(words, "enToCn")
+    questions.forEach((q) => {
+      expect(q.prompt).toBe(q.word.term)
+      q.options.forEach((o) => {
+        expect(o.text).toBe(o.word.definitionCN)
       })
     })
   })

@@ -99,13 +99,16 @@ const selectMode = (mode: PracticeMode) => {
 const questionCount = ref(1)
 const minCount = ref(5) //computed(() => Math.min(5, selectedBook.value?.count ?? 5))
 const maxCount = computed(() => words.value?.length ?? 5)
+// 快速選擇按鈕:只顯示不超過單字總數的選項
+const presetCounts = computed(() => [15, 30, 45].filter((n) => n <= maxCount.value))
 
 // ========== 選擇題 Modal ==========
 const isChoiceModalOpen = ref(false)
-const direction = ref<QuizDirection>("enToCn")
+const direction = ref<QuizDirection>("sentenceToEn")
 
 const directionOptions: { label: string; value: QuizDirection }[] = [
-  { label: "看例句 選英文答案", value: "enToCn" },
+  { label: "看例句 選英文答案", value: "sentenceToEn" },
+  { label: "看英文 選中文答案", value: "enToCn" },
   { label: "看中文 選英文答案", value: "cnToEn" }
 ]
 
@@ -440,7 +443,7 @@ const goToFlashcard = () => {
               <div
                 class="flex w-[74px] h-14 items-center justify-center rounded-[10px] border-[1.5px] border-paper-primary bg-white font-display text-[15px] text-paper-fg"
               >
-                {{ direction === "enToCn" ? "___" : "中文" }}
+                {{ direction === "sentenceToEn" ? "___" : direction === "enToCn" ? "English" : "中文" }}
               </div>
             </div>
             <div class="text-paper-accent text-xl preview-arrow">→</div>
@@ -482,11 +485,13 @@ const goToFlashcard = () => {
               最小
             </button>
             <button
+              v-for="n in presetCounts"
+              :key="n"
               type="button"
               class="flex-1 rounded-lg border border-paper-fg/15 py-1.5 text-xs text-paper-fg cursor-pointer transition-colors hover:bg-paper-fg/5"
-              @click="questionCount = maxCount"
+              @click="questionCount = n"
             >
-              最大
+              {{ n }}
             </button>
           </div>
         </div>

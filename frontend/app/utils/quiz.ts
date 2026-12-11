@@ -1,6 +1,6 @@
 import type { Word, QuizOption, QuizQuestion, TypingQuestion } from "~/types/practice"
 
-export type QuizDirection = "enToCn" | "cnToEn"
+export type QuizDirection = "sentenceToEn" | "enToCn" | "cnToEn"
 
 export function buildTypingQuestions(words: Word[], count?: number): TypingQuestion[] {
   const questions = words.map((word) => ({ word, prompt: word.definitionCN }))
@@ -33,9 +33,9 @@ export function buildQuizQuestions(words: Word[], direction: QuizDirection, coun
     const combined = [word, ...distractors]
     const shuffledCombined = shuffle(combined)
 
-    // 兩個方向的選項現在都是英文單字本身:enToCn 考「看例句選單字」、cnToEn 考「看中文選單字」
-    const options: QuizOption[] = shuffledCombined.map((w) => ({ text: w.term, word: w }))
-    const prompt = direction === "enToCn" ? buildClozeSentence(word) : word.definitionCN
+    // sentenceToEn:看例句選英文;cnToEn:看中文選英文;enToCn:看英文選中文
+    const options: QuizOption[] = shuffledCombined.map((w) => ({ text: direction === "enToCn" ? w.definitionCN : w.term, word: w }))
+    const prompt = direction === "sentenceToEn" ? buildClozeSentence(word) : direction === "enToCn" ? word.term : word.definitionCN
     return { word, prompt, options }
   })
 
