@@ -13,7 +13,7 @@ interface AnswerLogEntry {
 const route = useRoute()
 const currentIndex = ref(0)
 const questions = ref<QuizQuestion[]>([])
-const direction = (route.query.direction as QuizDirection) || "enToCn"
+const direction = (route.query.direction as QuizDirection) || "sentenceToEn"
 const questionCount = Number(route.query.count) || undefined
 const categoryId = route.params.categoryId
 
@@ -253,7 +253,7 @@ const restartQuiz = async () => {
         >
           <h1
             class="font-display font-normal leading-snug m-0 text-paper-fg"
-            :class="direction === 'enToCn' ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl'"
+            :class="direction === 'sentenceToEn' ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-5xl'"
           >
             {{ currentQuestion.prompt }}
           </h1>
@@ -300,7 +300,7 @@ const restartQuiz = async () => {
               </span>
               <SparkBurst v-if="showSparkBurst && isCorrectOption(option)" class="absolute top-1/2 left-5 -translate-y-1/2" />
               <span class="block text-base leading-relaxed">{{ option.text }}</span>
-              <span v-if="isAnswered && lastAnswerLog?.correct" class="block text-xs text-paper-muted mt-1">{{ option.word.definitionCN }}</span>
+              <span v-if="isAnswered && lastAnswerLog?.correct" class="block text-xs text-paper-muted mt-1">{{ direction === "enToCn" ? option.word.term : option.word.definitionCN }}</span>
             </button>
             <button
               v-if="isAnswered && lastAnswerLog?.correct"

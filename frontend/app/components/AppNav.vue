@@ -46,10 +46,10 @@ watch(
 
 <template>
   <nav class="sticky top-0 z-50 flex items-center justify-between px-6 md:px-8 py-5 font-body bg-paper-bg border-b border-paper-fg/15">
-    <div class="font-display italic text-2xl tracking-tight text-paper-fg">
+    <NuxtLink to="/" class="font-display italic text-2xl tracking-tight text-paper-fg no-underline">
       Nooka
       <sup class="text-xs not-italic">&reg;</sup>
-    </div>
+    </NuxtLink>
 
     <div class="hidden md:flex items-center gap-8">
       <NuxtLink
