@@ -23,14 +23,6 @@ const posColor = (pos: string) => {
   return posColors[pos as PartOfSpeech]
 }
 
-const darken = (hex: string, amount = 0.25) => {
-  const num = parseInt(hex.replace("#", ""), 16)
-  const r = Math.round(((num >> 16) & 255) * (1 - amount))
-  const g = Math.round(((num >> 8) & 255) * (1 - amount))
-  const b = Math.round((num & 255) * (1 - amount))
-  return `rgb(${r}, ${g}, ${b})`
-}
-
 const { speak } = useSpeak()
 // ========== 書架/選書 ==========
 const selectedId = ref<number | null>(null)
@@ -324,55 +316,25 @@ const goToFlashcard = () => {
 
         <div class="flex-1 min-h-0 pb-8 flex flex-col lg:flex-row gap-4 lg:gap-12">
           <div
-            class="styled-scrollbar lg:flex-[1.15] h-full min-h-0 grid grid-cols-3 lg:grid-cols-5 gap-6 content-start box-border overflow-y-auto pt-7 pr-1"
+            class="styled-scrollbar lg:flex-[1.15] h-full min-h-0 grid grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-8 content-start box-border overflow-y-auto pt-7 pr-1"
           >
-            <div v-for="{ book, stats } in booksWithStats" :key="book.id" class="cursor-pointer" @click="selectBook(book.id)">
-              <div
-                class="flex rounded-l-[3px] rounded-r-[10px] transition-transform duration-250 ease-out hover:-translate-y-2.5 hover:-rotate-[1.5deg] hover:shadow-[0_26px_34px_-18px_rgba(43,42,37,0.4)]"
-                :class="
-                  selectedId === book.id
-                    ? '-translate-y-2.5 -rotate-[1.5deg] shadow-[0_26px_34px_-18px_rgba(43,42,37,0.4)]'
-                    : 'shadow-[0_10px_18px_-14px_rgba(43,42,37,0.3)]'
-                "
-              >
-                <div class="w-3.5 rounded-l-[3px]" :style="{ background: darken(book.color ?? '#8a7a3e') }" />
-                <div
-                  class="relative flex-1 flex flex-col justify-end px-5 py-5.5 aspect-[2/3] shadow-[inset_-10px_0_14px_-12px_rgba(0,0,0,0.35)]"
-                  :style="{ background: book.color ?? '#8a7a3e' }"
-                >
-                  <div
-                    class="absolute right-0 top-0.5 bottom-0.5 w-1.5 rounded-r-md"
-                    style="
-                      background: repeating-linear-gradient(
-                        180deg,
-                        rgba(255, 255, 255, 0.5) 0px,
-                        rgba(255, 255, 255, 0.5) 1px,
-                        transparent 1px,
-                        transparent 3px
-                      );
-                    "
-                  />
-                  <span
-                    v-if="selectedId === book.id"
-                    class="absolute -top-0.5 right-4.5 w-6.5 h-9.5 bg-paper-primary shadow-[0_4px_8px_rgba(43,42,37,0.3)] z-10"
-                    style="clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%)"
-                  />
-                  <div v-if="stats" class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div
-                      class="w-13 h-13 rounded-full border-2 border-white flex items-center justify-center text-[12px] font-semibold text-white shadow-[0_2px_6px_rgba(0,0,0,0.25)]"
-                      style="text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35)"
-                    >
-                      {{ stats.learned }}/{{ stats.total }}
-                    </div>
-                  </div>
-                  <div>
-                    <div class="font-display text-[15px] text-white leading-tight" style="text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15)">
-                      {{ book.name }}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <button
+              v-for="{ book, stats } in booksWithStats"
+              :key="book.id"
+              type="button"
+              class="block w-full text-left cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper-primary"
+              :aria-label="book.name"
+              :aria-pressed="selectedId === book.id"
+              @click="selectBook(book.id)"
+            >
+              <BookCover
+                :name="book.name"
+                :color="book.color"
+                :word-count="book.wordCount"
+                :selected="selectedId === book.id"
+                :stats="stats"
+              />
+            </button>
           </div>
 
           <div
