@@ -37,14 +37,16 @@ onUnmounted(() => {
   if (carouselTimer) clearInterval(carouselTimer)
 })
 
+// 首頁示意用的書,wordCount 只影響側邊標籤張數
 const shelfBooks = [
-  { label: "多益", from: "#2c433a", to: "#3C5A44", fg: "#f2f5f0", width: 60, height: 210 },
-  { label: "航空", from: "#8f4128", to: "#C1653B", fg: "#fbeee7", width: 52, height: 180 },
-  { label: "工程", from: "#4c4640", to: "#6B6558", fg: "#f5f3ef", width: 64, height: 230 },
-  { label: "資安", from: "#2c433a", to: "#3C5A44", fg: "#f2f5f0", width: 56, height: 196 },
-  { label: "商務", from: "#8f4128", to: "#C1653B", fg: "#fbeee7", width: 68, height: 222 }
+  { label: "多益", color: "#c1653b", wordCount: 557, width: 144, open: true },
+  { label: "航空", color: "#3e6e8e", wordCount: 69, width: 126, open: false },
+  { label: "工程", color: "#8a7a3e", wordCount: 105, width: 148, open: false },
+  { label: "資安", color: "#3c5a44", wordCount: 32, width: 132, open: false },
+  { label: "商務", color: "#6b4c6e", wordCount: 282, width: 140, open: false }
 ]
-const shelfLoop = [...shelfBooks, ...shelfBooks]
+// 動畫每次位移整排的 50%,份數要是偶數才能無縫接回;排 4 份是為了讓寬螢幕也不會露出空白
+const shelfLoop = Array.from({ length: 4 }, () => shelfBooks).flat()
 
 const heatCellClass = ["bg-paper-fg/16", "bg-paper-primary/28", "bg-paper-primary/52", "bg-paper-primary/78", "bg-paper-primary"]
 const streakHeatmap = [
@@ -209,9 +211,7 @@ onUnmounted(() => {
       <div class="max-w-7xl mx-auto grid md:grid-cols-[.95fr_1.05fr] gap-8 md:gap-16 items-center">
         <div>
           <h2 class="m-0 font-display font-normal text-[26px] md:text-[clamp(32px,4.5vw,40px)] text-paper-fg">人腦會忘記，那怎麼記得住?</h2>
-          <p class="mt-3 md:mt-5 max-w-[460px] text-paper-muted text-sm md:text-base leading-[1.7] md:leading-[1.8]">
-            Nooka 會記得你單字的熟悉程度<br />答對的字, 之後出現的頻率會慢慢降低<br />答錯的字, 則會越來越常出現
-          </p>
+          <p class="mt-3 md:mt-5 max-w-[460px] text-paper-muted text-sm md:text-base leading-[1.7] md:leading-[1.8]">Nooka 會記得你單字的熟悉程度</p>
           <div class="flex flex-col gap-2 md:gap-2.5 mt-5 md:mt-7">
             <div class="flex items-baseline gap-2 md:gap-2.5">
               <span class="w-2 h-2 rounded-full bg-paper-primary inline-block" />
@@ -259,28 +259,25 @@ onUnmounted(() => {
     <section class="bg-paper-bg-alt overflow-hidden py-12 md:py-20 px-6 md:px-12">
       <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-0 items-center">
         <div class="md:pr-16">
-          <h2 class="m-0 font-display font-normal text-[26px] md:text-[clamp(32px,4.5vw,40px)] text-paper-fg">先選書,不用先想從哪開始</h2>
-          <p class="mt-3 md:mt-5 max-w-[440px] text-paper-muted text-sm md:text-base leading-[1.7] md:leading-[1.8]">
-            單字依主題整理成一本一本的書。要考多益就開多益,工作上要看資安文件就開資安 — 你只要挑一本,剩下的順序我們排。
-          </p>
+          <h2 class="m-0 font-display font-normal text-[26px] md:text-[clamp(32px,4.5vw,40px)] text-paper-fg">先選你有興趣的書</h2>
+          <p class="mt-3 md:mt-5 max-w-[440px] text-paper-muted text-sm md:text-base leading-[1.7] md:leading-[1.8]">挑一本 剩下的順序我們排</p>
         </div>
 
-        <div class="relative h-[180px] md:h-[260px] overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-          <div class="absolute top-1/2 left-0 flex items-end gap-4 md:gap-5.5 animate-shelf-scroll">
-            <div
+        <div
+          class="relative mt-4 md:mt-0 h-[180px] md:h-[260px] overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]"
+        >
+          <!-- 間距放在每本書的 margin 而不是 gap,整排的 50% 才會剛好等於一個循環 -->
+          <div class="absolute top-1/2 left-0 flex items-end animate-shelf-scroll [animation-duration:56s]!" aria-hidden="true">
+            <BookCover
               v-for="(book, i) in shelfLoop"
               :key="i"
-              class="rounded-[4px_4px_3px_3px] flex items-center justify-center"
-              :style="{
-                width: book.width * 0.8 + 'px',
-                height: book.height * 0.8 + 'px',
-                background: `linear-gradient(90deg, ${book.from}, ${book.to} 12%, ${book.to} 88%, ${book.from})`
-              }"
-            >
-              <span class="[writing-mode:vertical-rl] font-medium tracking-[.16em] text-[13px] md:text-[15px]" :style="{ color: book.fg }">
-                {{ book.label }}
-              </span>
-            </div>
+              class="shrink-0 mr-4 md:mr-6 w-[calc(var(--book-width)*0.72)] md:w-[var(--book-width)]"
+              :style="{ '--book-width': `${book.width}px` }"
+              :name="book.label"
+              :color="book.color"
+              :word-count="book.wordCount"
+              :selected="book.open"
+            />
           </div>
         </div>
       </div>
@@ -366,9 +363,6 @@ onUnmounted(() => {
       <div class="max-w-7xl mx-auto grid md:grid-cols-[1fr_.9fr] gap-8 md:gap-16 items-center">
         <div>
           <h2 class="m-0 font-display font-normal text-[26px] md:text-[clamp(32px,4.5vw,40px)] text-paper-fg">答錯才是重點</h2>
-          <p class="mt-3 md:mt-5 max-w-[460px] text-paper-muted text-sm md:text-base leading-[1.7] md:leading-[1.8]">
-            選錯我們把答案和正解並排攤開 — 詞性、定義、例句都在,讓你看懂差在哪
-          </p>
 
           <p class="mt-3 md:mt-5 max-w-[460px] text-paper-muted text-sm md:text-base leading-[1.0] md:leading-[1.8]">
             錯過的字,之後會更常出現,直到你記住
@@ -430,7 +424,7 @@ onUnmounted(() => {
         <div>
           <h2 class="m-0 font-display font-normal text-[26px] md:text-[clamp(32px,4.5vw,40px)] text-paper-fg">看得見自己的累積</h2>
           <p class="mt-3 md:mt-5 max-w-[460px] text-paper-muted text-sm md:text-base leading-[1.7] md:leading-[1.8]">
-            每次練習都會被記下來。連續練習了幾天、哪幾天特別認真, 一眼就明白, 登入即可開始記錄
+            連續練習了幾天、哪幾天特別認真, 一眼就明白, 登入即可開始記錄
           </p>
           <div class="flex flex-wrap gap-2 md:gap-2.5 mt-5 md:mt-7">
             <span class="px-3.5 py-1.5 md:px-4 md:py-2 rounded-full border border-paper-fg/20 text-paper-fg text-xs md:text-sm">學習長條圖</span>

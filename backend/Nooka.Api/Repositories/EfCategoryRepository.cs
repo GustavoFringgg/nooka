@@ -12,9 +12,19 @@ public class EfCategoryRepository : ICategoryRepository
         _context = context;
     }
 
-    public async Task<IEnumerable<Category>> GetAllAsync()
+    public async Task<List<CategoryResponse>> GetAllAsync()
     {
-        return await _context.Categories.OrderBy(c => c.Name).ToListAsync();
+        return await _context.Categories
+            .OrderBy(c => c.Name)
+            .Select(c => new CategoryResponse(
+                c.Id,
+                c.Name,
+                c.Description,
+                c.Color,
+                c.CreatedAt,
+                c.UpdatedAt,
+                _context.WordCategories.Count(wc => wc.CategoryId == c.Id)))
+            .ToListAsync();
     }
     public async Task<Category?> GetByIdAsync(int id)
     {

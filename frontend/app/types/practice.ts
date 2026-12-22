@@ -5,6 +5,7 @@ export interface Category {
   color: string | null
   createdAt: string // C# 的 DateTime 序列化成 JSON 是 ISO 8601 格式的'字串'
   updatedAt: string
+  wordCount: number // 這本書的單字數
 }
 
 export interface CategoryProgressSummaryResponse {
