@@ -2,6 +2,7 @@
   <UApp :toaster="{ duration: 1500 }">
     <div>
       <NuxtRouteAnnouncer />
+      <AppLoading />
       <NuxtLayout>
         <NuxtPage />
       </NuxtLayout>
